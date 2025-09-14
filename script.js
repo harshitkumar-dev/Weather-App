@@ -133,36 +133,55 @@ const searchInput=document.querySelector('[data-searchInput]');
 searchForm.addEventListener('submit',(e)=>
     {
         e.preventDefault();
+            console.log("Form submitted");
 
-if (searchInput.value==""){
+
+if (searchInput.value===""){
+            console.log("Empty city name");
+    console.log("Searching for city:", city);
+
     return;
 
 }
  fetchSearchWeatherInfo(searchInput.value);
     searchInput.value = "";
 });
-async function fetchSearchWeatherInfo(city) { loadingContainer.classList.add("active");
-    userInfoContainer.classList.remove("active");
-    grantAccessContainer.classList.remove("active");
-    notFound.classList.remove("active");
-    
 
-      try {
-        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`);
+
+async function fetchSearchWeatherInfo(city) {
+    console.log("Inside fetchSearchWeatherInfo");
+
+    loadingContainer.classList.add("active");
+    userInfoContainer.classList.remove("active");
+    grantAcessContainer.classList.remove("active");
+    notFound.classList.remove("active");
+
+    try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`;
+        console.log("Fetching URL:", url);
+
+        const response = await fetch(url);
+        console.log("Response status:", response.status);
 
         const data = await response.json();
+        console.log("Response data:", data);
+
         if (!data.sys) {
             throw data;
         }
-        loadingContainer.classList.remove('active');
-        userInfoContainer.classList.add('active');
+
+        loadingContainer.classList.remove("active");
+        userInfoContainer.classList.add("active");
         renderWeatherInfo(data);
-    }
-    catch (err) {
-        loadingContainer.classList.remove('active');
-        userInfoContainer.classList.remove('active');
-        notFound.classList.add('active');
-        errorText.innerText = `${err?.message}`;
+    } catch (err) {
+        console.error("Error caught:", err);
+        loadingContainer.classList.remove("active");
+        userInfoContainer.classList.remove("active");
+        notFound.classList.add("active");
+        errorText.innerText = err?.message || "City not found";
+        errorImage.style.display = 'block';
         errorBtn.style.display = "none";
     }
 }
+
+ 
